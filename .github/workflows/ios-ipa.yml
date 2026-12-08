@@ -1,0 +1,59 @@
+name: Build Unsigned iOS IPA (openVault)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/ios-ipa.yml"
+
+jobs:
+  build-ios-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install
+
+      - name: Generate native iOS project
+        working-directory: mobile
+        run: npx expo prebuild --platform ios --non-interactive
+
+      - name: Install CocoaPods
+        working-directory: mobile/ios
+        run: pod install
+
+      - name: Build unsigned Release app
+        working-directory: mobile/ios
+        run: |
+          xcodebuild \
+            -workspace openVault.xcworkspace \
+            -scheme openVault \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        working-directory: mobile/ios
+        run: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/openVault.app Payload/
+          zip -r openVault.ipa Payload/
+
+      - name: Upload openVault.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openVault-ios-ipa
+          path: mobile/ios/openVault.ipa
