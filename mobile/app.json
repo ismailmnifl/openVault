@@ -1,0 +1,41 @@
+{
+  "expo": {
+    "name": "openVault",
+    "slug": "openvault",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.openvault.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "openVault uses the camera to scan the server pairing QR code.",
+        "NSPhotoLibraryUsageDescription": "openVault accesses your photo library to back up photos and videos to your home server.",
+        "NSPhotoLibraryAddUsageDescription": "openVault saves downloaded media to your photo library.",
+        "NSFaceIDUsageDescription": "openVault uses Face ID to unlock your Private Vault.",
+        "NSLocalNetworkUsageDescription": "openVault connects to your home server on your local network."
+      }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow openVault to scan QR pairing codes."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow openVault to back up your photos and videos.",
+          "savePhotosPermission": "Allow openVault to save media to your library."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow openVault to unlock your Private Vault with Face ID."
+        }
+      ]
+    ]
+  }
+}
